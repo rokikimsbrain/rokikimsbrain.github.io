@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>For my Sculptors</title>
+    <link rel="stylesheet" href="src/style.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+        }
+      }
+    </script>
+  </head>
+  <body data-screen="home">
+    <section id="home" class="screen">
+      <button type="button" id="enter" class="title-link">
+        For my Sculptors
+      </button>
+    </section>
+
+    <section id="artists" class="screen">
+      <nav id="names" aria-label="Sculptors"></nav>
+      <div class="studio-root" id="studioRoot">
+      <div class="crit-zone" id="critZone">
+        <button type="button" id="crit" class="exhibition crit">Crit</button>
+      </div>
+      <div id="studio" class="studio" aria-hidden="true">
+        <p class="studio-kicker">Studio</p>
+        <div class="studio-grid">
+          <form id="addArtistForm" class="studio-form">
+            <p class="studio-title">New artist</p>
+            <input name="name" type="text" placeholder="Name" required />
+            <input name="materials" type="text" placeholder="Materials" />
+            <input name="link" type="text" placeholder="Link (optional)" />
+            <label class="file-label">
+              3D or video
+              <input name="model" type="file" accept=".glb,.gltf,.mp4,.webm,.mov" required />
+            </label>
+            <label class="file-label">
+              Audio
+              <input name="audio" type="file" accept="audio/*" />
+            </label>
+            <button type="submit">Add artist</button>
+          </form>
+          <form id="addWorkForm" class="studio-form">
+            <p class="studio-title">Add to a portfolio</p>
+            <select name="artist" id="studioArtistSelect" required></select>
+            <input name="title" type="text" placeholder="Title of the piece" />
+            <input name="materials" type="text" placeholder="Materials" />
+            <label class="file-label">
+              3D or video
+              <input name="model" type="file" accept=".glb,.gltf,.mp4,.webm,.mov" required />
+            </label>
+            <label class="file-label">
+              Audio
+              <input name="audio" type="file" accept="audio/*" />
+            </label>
+            <button type="submit">Add work</button>
+          </form>
+        </div>
+        <p class="studio-note">
+          Saved in this browser. To publish the live site, add the files to the
+          models folder.
+        </p>
+      </div>
+      </div>
+    </section>
+
+    <section id="work" class="screen">
+      <canvas id="scene"></canvas>
+      <button type="button" id="back" class="back">For my Sculptors</button>
+      <div class="caption">
+        <p id="artistLabel" class="artist-label"></p>
+        <p id="materials" class="materials" hidden></p>
+      </div>
+      <div id="worksNav" class="works-nav" hidden>
+        <button type="button" id="prevWork" aria-label="Previous work">‹</button>
+        <p id="workTitle"></p>
+        <button type="button" id="nextWork" aria-label="Next work">›</button>
+      </div>
+      <p class="exhibition">2026 Crit 1</p>
+      <p id="hint" class="hint" hidden></p>
+      <p id="status" class="status" hidden></p>
+    </section>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>

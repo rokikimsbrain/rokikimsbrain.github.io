@@ -1,0 +1,509 @@
+:root {
+  --paper: #ffffff;
+  --ink: #1c1b19;
+  --mute: rgba(28, 27, 25, 0.38);
+  --faint: rgba(28, 27, 25, 0.18);
+  --sans: Helvetica, "Helvetica Neue", Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 700ms ease,
+    visibility 700ms ease;
+}
+
+body[data-screen="home"] #home,
+body[data-screen="artists"] #artists,
+body[data-screen="work"] #work {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+#home {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#artists {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+}
+
+.title-link,
+.back,
+nav button {
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  font-family: var(--sans);
+}
+
+.title-link {
+  font-size: clamp(28px, 3.6vw, 42px);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(12px);
+  animation: easeIn 1.8s ease forwards;
+  animation-delay: 0.55s;
+}
+
+.title-link:focus-visible {
+  outline: none;
+}
+
+@keyframes easeIn {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+nav {
+  display: flex;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: clamp(28px, 5vw, 72px);
+}
+
+nav button {
+  font-size: clamp(18px, 2.3vw, 28px);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  color: var(--mute);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: color 280ms ease;
+  white-space: nowrap;
+}
+
+body[data-screen="artists"] nav button {
+  animation: easeIn 1.1s ease forwards;
+}
+
+body[data-screen="artists"] nav button:nth-child(1) {
+  animation-delay: 0.08s;
+}
+body[data-screen="artists"] nav button:nth-child(2) {
+  animation-delay: 0.18s;
+}
+body[data-screen="artists"] nav button:nth-child(3) {
+  animation-delay: 0.28s;
+}
+body[data-screen="artists"] nav button:nth-child(4) {
+  animation-delay: 0.38s;
+}
+
+nav button:hover,
+nav button:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+#scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.back,
+.caption,
+.exhibition,
+.status {
+  z-index: 2;
+}
+
+.back {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+
+.back:hover,
+.back:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.caption {
+  position: absolute;
+  left: 32px;
+  bottom: 28px;
+  max-width: min(28rem, calc(100% - 220px));
+  pointer-events: none;
+}
+
+.artist-label {
+  font-size: 16px;
+}
+
+.materials {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+
+.materials a {
+  pointer-events: auto;
+  color: var(--mute);
+  text-decoration: none;
+}
+
+.materials a:hover,
+.materials a:focus-visible {
+  color: var(--ink);
+  text-decoration: underline;
+  outline: none;
+}
+
+.exhibition {
+  font-size: clamp(18px, 2.3vw, 28px);
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.studio-root {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.crit-zone {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: min(32vw, 240px);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 48px;
+  pointer-events: auto;
+}
+
+.crit {
+  pointer-events: auto;
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.crit::after {
+  content: "";
+  display: block;
+  width: 0;
+  height: 1px;
+  margin-top: 8px;
+  margin-left: auto;
+  background: var(--ink);
+  transition: width 320ms ease;
+}
+
+.studio-root:hover .crit::after,
+.studio-root:focus-within .crit::after,
+#artists.is-studio .crit::after {
+  width: 100%;
+}
+
+.studio {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding: 28px 48px 32px;
+  background: var(--paper);
+  border-top: 1px solid rgba(28, 27, 25, 0.08);
+  transform: translateY(18px);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    transform 420ms ease,
+    opacity 420ms ease,
+    visibility 420ms ease;
+}
+
+.studio-root:hover .studio,
+.studio-root:focus-within .studio,
+.studio.is-open {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.studio-kicker {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin-bottom: 18px;
+}
+
+.studio-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+
+.studio-title {
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+
+.studio-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.studio-form input,
+.studio-form select {
+  width: 100%;
+  max-width: 360px;
+  border: 0;
+  border-bottom: 1px solid var(--faint);
+  background: transparent;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  padding: 8px 0;
+  border-radius: 0;
+  outline: none;
+}
+
+.studio-form input:focus,
+.studio-form select:focus {
+  border-bottom-color: var(--ink);
+}
+
+.studio-form button[type="submit"] {
+  appearance: none;
+  background: none;
+  border: 0;
+  margin-top: 6px;
+  padding: 0;
+  cursor: pointer;
+  color: var(--mute);
+  font-family: inherit;
+  font-size: 14px;
+  letter-spacing: 0.02em;
+}
+
+.studio-form button[type="submit"]:hover,
+.studio-form button[type="submit"]:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.file-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 360px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.file-label input[type="file"] {
+  border: 0;
+  padding: 4px 0 0;
+  font-size: 12px;
+  color: var(--mute);
+}
+
+.studio-note {
+  margin-top: 22px;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--faint);
+  max-width: 36rem;
+}
+
+.studio-form.is-done button[type="submit"] {
+  color: var(--ink);
+}
+
+.works-nav {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.works-nav[hidden] {
+  display: none;
+}
+
+.works-nav button {
+  appearance: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--mute);
+  font-family: inherit;
+  font-size: 22px;
+  line-height: 1;
+  padding: 4px 6px;
+}
+
+.works-nav button:hover,
+.works-nav button:focus-visible {
+  color: var(--ink);
+  outline: none;
+}
+
+.works-nav p {
+  min-width: 4rem;
+  text-align: center;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--mute);
+}
+
+#work .exhibition {
+  position: absolute;
+  right: 32px;
+  bottom: 28px;
+  font-size: 16px;
+  color: var(--ink);
+}
+
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 2;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: var(--faint);
+  pointer-events: none;
+}
+
+.status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 16rem;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--mute);
+  pointer-events: none;
+}
+
+@media (max-width: 720px) {
+  .title-link {
+    padding: 0 24px;
+    text-align: center;
+  }
+
+  #artists {
+    flex-direction: column;
+    justify-content: center;
+    gap: 36px;
+    padding: 0 16px;
+  }
+
+  .studio-root {
+    position: static;
+    pointer-events: auto;
+  }
+
+  .crit-zone {
+    position: static;
+    width: auto;
+    padding-right: 0;
+    height: auto;
+    justify-content: center;
+  }
+
+  .studio {
+    padding: 22px 22px 28px;
+  }
+
+  .studio-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  nav {
+    gap: 18px;
+  }
+
+  nav button,
+  .exhibition {
+    font-size: 16px;
+  }
+
+  .back {
+    top: 22px;
+    left: 22px;
+  }
+
+  .caption {
+    left: 22px;
+    bottom: 52px;
+    max-width: calc(100% - 44px);
+  }
+
+  #work .exhibition {
+    right: 22px;
+    bottom: 22px;
+    font-size: 14px;
+  }
+}

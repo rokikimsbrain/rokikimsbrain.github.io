@@ -62,6 +62,12 @@
               "path": "sites/oxxy444/Studio1/studioone/"
             }
           ]
+        },
+        {
+          "id": "oxxyweb",
+          "name": "OxxyWeb",
+          "type": "website",
+          "path": "sites/oxxy444/oxxyweb/"
         }
       ]
     },

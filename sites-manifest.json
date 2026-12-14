@@ -333,6 +333,12 @@
           "path": "sites/For-Class/for-my-sculptorss/"
         }
       ]
+    },
+    {
+      "id": "monju-the-man",
+      "name": "Monju the Man",
+      "type": "website",
+      "path": "sites/monju-the-man/"
     }
   ]
 }

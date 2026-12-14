@@ -339,6 +339,13 @@
       "name": "Monju the Man",
       "type": "website",
       "path": "sites/monju-the-man/"
+    },
+    {
+      "id": "winter-26-27",
+      "name": "Winter 26-27",
+      "type": "folder",
+      "path": "sites/Winter-26-27/",
+      "children": []
     }
   ]
 }

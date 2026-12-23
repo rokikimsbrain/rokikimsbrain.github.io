@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="description" content="My Language — a living clock based on the artwork by Roki Kim.">
+<title>My Language</title>
+<style>
+:root { color-scheme: light; background: #fff; font-family: Arial, Helvetica, sans-serif; }
+* { box-sizing: border-box; }
+html,body { width:100%; margin:0; height:100%; overflow:hidden; background:#fff; }
+main { position:relative; width:100%; height:100%; height:100dvh; overflow:hidden; isolation:isolate; }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.art-title { position:absolute; bottom:max(2.2%, env(safe-area-inset-bottom)); left:clamp(16px, 4vw, 64px); margin:0; font-size:clamp(13px,1.5vh,17px); letter-spacing:-.035em; font-weight:400; color:#333; max-width:90%; text-align:left; unicode-bidi:isolate; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+</style>
+</head>
+<body>
+<main aria-label="My Language, a living clock">
+  <canvas id="artwork" aria-hidden="true"></canvas>
+  <time id="readout" class="sr-only" lang="ar" dir="ltr"></time>
+  <h1 id="art-title" class="art-title" lang="en" dir="auto">My Language</h1>
+  <p class="sr-only">Time is expressed in Eastern Arabic numerals. Blue represents the progression through the current day, green seconds, pink minutes, and yellow hours. The solid magenta oval rotates at Earth’s approximate sidereal rate, once per 23 hours, 56 minutes and 4 seconds. One translucent oval shows the same three-dimensional movement accelerated to a continuous 30-second cycle. The clock uses your device's local time.</p>
+</main>
+<script>
+"use strict";
+const canvas = document.getElementById("artwork");
+const ctx = canvas.getContext("2d");
+const readout = document.getElementById("readout");
+const artTitle=document.getElementById("art-title");
+const translations=[["en","My Language"],["ko","나의 언어"],["ar","لغتي"],["ja","私の言語"],["es","Mi idioma"],["fr","Ma langue"],["zh-Hans","我的语言"],["zh-Hant","我的語言"],["de","Meine Sprache"],["hi","मेरी भाषा"],["pt","Minha língua"],["ru","Мой язык"],["it","La mia lingua"],["tr","Benim dilim"],["sw","Lugha yangu"],["he","השפה שלי"],["fa","زبان من"],["ur","میری زبان"],["bn","আমার ভাষা"],["pa","ਮੇਰੀ ਭਾਸ਼ਾ"],["gu","મારી ભાષા"],["mr","माझी भाषा"],["ne","मेरो भाषा"],["si","මගේ භාෂාව"],["ta","என் மொழி"],["te","నా భాష"],["kn","ನನ್ನ ಭಾಷೆ"],["ml","എന്റെ ഭാഷ"],["or","ମୋ ଭାଷା"],["as","মোৰ ভাষা"],["sa","मम भाषा"],["ps","زما ژبه"],["ku","Zimanê min"],["ckb","زمانی من"],["az","Mənim dilim"],["hy","Իմ լեզուն"],["ka","ჩემი ენა"],["uk","Моя мова"],["be","Мая мова"],["pl","Mój język"],["cs","Můj jazyk"],["sk","Môj jazyk"],["bg","Моят език"],["mk","Мојот јазик"],["sr","Мој језик"],["hr","Moj jezik"],["sl","Moj jezik"],["el","Η γλώσσα μου"],["sq","Gjuha ime"],["ro","Limba mea"],["hu","Az én nyelvem"],["fi","Minun kieleni"],["et","Minu keel"],["lv","Mana valoda"],["lt","Mano kalba"],["da","Mit sprog"],["sv","Mitt språk"],["nb","Mitt språk"],["is","Mitt tungumál"],["fo","Mítt mál"],["nl","Mijn taal"],["af","My taal"],["lb","Meng Sprooch"],["fy","Myn taal"],["ca","La meva llengua"],["gl","A miña lingua"],["eu","Nire hizkuntza"],["rm","Mia lingua"],["co","A mo lingua"],["sc","Sa limba mea"],["mt","Il-lingwa tiegħi"],["ga","Mo theanga"],["gd","Mo chànan"],["cy","Fy iaith"],["br","Ma yezh"],["gv","My hengey"],["la","Lingua mea"],["eo","Mia lingvo"],["id","Bahasa saya"],["ms","Bahasa saya"],["jv","Basaku"],["su","Basa abdi"],["fil","Ang aking wika"],["ceb","Akong pinulongan"],["vi","Ngôn ngữ của tôi"],["th","ภาษาของฉัน"],["lo","ພາສາຂອງຂ້ອຍ"],["km","ភាសារបស់ខ្ញុំ"],["my","ကျွန်ုပ်၏ဘာသာစကား"],["mn","Миний хэл"],["kk","Менің тілім"],["ky","Менин тилим"],["uz","Mening tilim"],["tg","Забони ман"],["tk","Meniň dilim"],["ug","مېنىڭ تىلىم"],["tt","Минем телем"],["ba","Минең телем"],["bo","ངའི་སྐད་"],["mi","Tōku reo"],["haw","Koʻu ʻōlelo"],["sm","Laʻu gagana"],["to","Ko ʻeku lea"],["fj","Na noqu vosa"],["mg","Ny fiteniko"],["zu","Ulimi lwami"],["xh","Ulwimi lwam"],["st","Puo ea ka"],["tn","Puo ya me"],["sn","Mutauro wangu"],["rw","Ururimi rwanjye"],["rn","Ururimi rwanje"],["so","Afkayga"],["am","የእኔ ቋንቋ"],["ti","ቋንቋይ"],["om","Afaan koo"],["ha","Harshena"],["yo","Èdè mi"],["ig","Asụsụ m"],["wo","Sama làkk"],["ak","Me kasa"],["ln","Monɔkɔ na ngai"],["ny","Chilankhulo changa"],["lg","Olulimi lwange"],["ht","Lang mwen"],["qu","Ñuqapa simi"],["gn","Che ñe'ẽ"],["yi","מײַן שפּראַך"],["hmn","Kuv hom lus"],["dv","މަގޭ ބަސް"],["mni-Mtei","ꯑꯩꯒꯤ ꯂꯣꯟ"],["sco","My leid"],["ia","Mi lingua"],["oc","Ma lenga"],["ast","La mio llingua"],["bs","Moj jezik"]];
+let previousTitleIndex=-1;
+function updateArtTitle(elapsed) {
+  const duration=4, fade=0.9;
+  const index=Math.floor(elapsed/duration)%translations.length;
+  if(index!==previousTitleIndex){
+    const [lang,value]=translations[index];
+    artTitle.lang=lang;
+    artTitle.textContent=value;
+    previousTitleIndex=index;
+  }
+  // Ease down to zero before swapping scripts, then ease back up.
+  // No two translations overlap, so even complex scripts stay clear.
+  const phase=elapsed%duration;
+  const edge=Math.max(0,Math.min(1,phase/fade,(duration-phase)/fade));
+  const eased=edge*edge*(3-2*edge);
+  artTitle.style.opacity=reducedMotion.matches?"1":String(eased);
+}
+const colors = {
+  blue:"#43c9ed", green:"#72c8ad", pink:"#f36aa9", yellow:"#f9e531",
+  ring:"#b32a89", railBlue:"#1c80b5", railIndigo:"#3b559a",
+  railPurple:"#732f97", red:"#ee4a40", orange:"#eb653d", amber:"#eda127"
+};
+const eastern = "٠١٢٣٤٥٦٧٨٩";
+// Original glass-like numeral treatment, using open Noto Sans Arabic glyph outlines.
+const numeralGlyphs = {"٠":{"path":"M156 208Q130 236 111.0 255.0Q92 274 65 296L137 372Q164 352 188.0 328.0Q212 304 230 281Z","width":295},"١":{"path":"M221 6 139 -4Q139 8 136.5 49.0Q134 90 129.0 150.0Q124 210 116.5 280.0Q109 350 99.5 421.0Q90 492 78.0 554.0Q66 616 51 659L130 681Q149 623 164.0 546.5Q179 470 189.5 388.0Q200 306 206.5 229.5Q213 153 216.5 94.0Q220 35 221 6Z","width":280},"٢":{"path":"M221 6 139 -4Q139 8 136.5 49.0Q134 90 129.0 150.0Q124 210 116.5 280.0Q109 350 99.5 421.0Q90 492 78.0 554.0Q66 616 51 659L130 681Q138 657 145.5 628.5Q153 600 159 569Q205 552 258 552Q291 552 318.0 558.5Q345 565 363.5 592.0Q382 619 389 678L457 665Q452 589 425.0 547.0Q398 505 356.0 488.0Q314 471 262 471Q238 471 216.0 474.0Q194 477 175 482Q187 412 195.5 338.5Q204 265 209.5 199.0Q215 133 217.5 82.5Q220 32 221 6Z","width":487},"٣":{"path":"M221 6 139 -4Q139 8 136.5 49.0Q134 90 129.0 150.0Q124 210 116.5 280.0Q109 350 99.5 421.0Q90 492 78.0 554.0Q66 616 51 659L130 681Q138 657 145.0 630.0Q152 603 158 573L165 548Q172 523 193.5 514.0Q215 505 229 505Q246 505 260.5 517.0Q275 529 286.0 561.5Q297 594 304 655L374 646Q370 618 364.5 588.0Q359 558 359 548Q359 509 417 509Q452 509 465.0 525.0Q478 541 478 563Q478 586 468.5 612.5Q459 639 451 658L519 683Q538 643 545.5 609.0Q553 575 553 552Q553 496 516.5 463.5Q480 431 417 431Q351 431 326 470Q312 449 289.5 438.0Q267 427 241 427Q222 427 207.0 432.0Q192 437 181 445Q191 377 198.5 309.5Q206 242 210.5 182.0Q215 122 217.5 76.0Q220 30 221 6Z","width":583},"٤":{"path":"M445 107 468 37Q426 16 382.0 5.5Q338 -5 274 -5Q171 -5 113.0 36.0Q55 77 55 147Q55 181 76.5 228.5Q98 276 164 326Q118 336 87.0 366.0Q56 396 56 442Q56 484 82.0 529.5Q108 575 162.5 615.0Q217 655 301 682L329 605Q230 571 183.5 529.5Q137 488 137 447Q137 428 158.5 414.0Q180 400 218.0 395.5Q256 391 306 402L313 330Q241 293 203.5 260.0Q166 227 152.0 200.0Q138 173 138 151Q138 108 179.5 90.5Q221 73 283 73Q333 73 377.0 85.0Q421 97 445 107Z","width":478},"٥":{"path":"M266 -5Q188 -5 144.5 26.5Q101 58 83.0 112.0Q65 166 65 233Q65 309 90.5 373.0Q116 437 161.0 476.0Q206 515 266 515Q326 515 371.5 476.0Q417 437 442.0 373.0Q467 309 467 233Q467 166 449.5 112.0Q432 58 388.0 26.5Q344 -5 266 -5ZM266 76Q318 76 344.0 97.5Q370 119 378.5 152.0Q387 185 387 219Q387 274 373.5 322.5Q360 371 333.5 402.0Q307 433 266 433Q226 433 199.0 402.0Q172 371 158.5 322.5Q145 274 145 219Q145 185 153.5 152.0Q162 119 188.0 97.5Q214 76 266 76Z","width":532},"٦":{"path":"M366 -5Q362 23 352.0 80.0Q342 137 331.0 215.0Q320 293 311.5 385.0Q303 477 302 576Q254 570 202.0 570.0Q150 570 102.5 578.5Q55 587 20 606L35 682Q72 667 120.5 660.0Q169 653 218.5 653.0Q268 653 309.5 657.0Q351 661 374 667Q374 610 379.5 535.0Q385 460 393.5 380.0Q402 300 411.5 225.0Q421 150 429.5 92.0Q438 34 444 5Z","width":504},"٧":{"path":"M246 -6Q228 64 202.5 148.5Q177 233 147.0 322.5Q117 412 85.0 498.5Q53 585 20 660L100 691Q134 607 169.5 516.5Q205 426 236.0 334.5Q267 243 288 159Q312 247 345.0 341.5Q378 436 413.0 525.5Q448 615 480 686L558 654Q525 582 489.5 495.0Q454 408 421.0 319.0Q388 230 362.5 149.0Q337 68 324 8Z","width":578},"٨":{"path":"M98 -10 20 22Q53 94 88.5 179.5Q124 265 157.0 353.0Q190 441 215.5 520.5Q241 600 254 660L332 675Q348 605 371.5 523.0Q395 441 424.5 354.5Q454 268 487.0 183.0Q520 98 556 21L478 -10Q444 74 410.0 165.5Q376 257 346.0 349.0Q316 441 293 524Q267 436 234.0 339.5Q201 243 165.5 152.0Q130 61 98 -10Z","width":576},"٩":{"path":"M353 -5Q332 83 321.5 169.5Q311 256 304 335Q256 321 210 321Q132 320 81.0 361.5Q30 403 30 480Q30 530 52.5 575.5Q75 621 115.0 650.0Q155 679 208 679Q259 679 290.5 655.0Q322 631 339.0 589.5Q356 548 364.5 495.0Q373 442 378 384Q383 323 388.5 256.5Q394 190 403.5 126.0Q413 62 428 8ZM106 492Q106 445 139.0 422.0Q172 399 223 399Q258 399 297 409Q287 499 266.5 549.0Q246 599 197 599Q170 599 149.5 582.5Q129 566 117.5 541.0Q106 516 106 492Z","width":491},":":{"path":"M125 570 A50 50 0 1 0 125 470 A50 50 0 1 0 125 570 Z M125 165 A50 50 0 1 0 125 65 A50 50 0 1 0 125 165 Z","width":250}};
+function formatArabic(n) {
+  return String(n).padStart(2,"0").replace(/[0-9]/g, d => eastern[Number(d)]);
+}
+let w = 0, h = 0, scale = 1, lastReadout = "";
+let glassCache=null;
+let glassKey="";
+const glassPaths=Object.fromEntries(Object.entries(numeralGlyphs).map(([ch,g])=>[ch,{width:g.width,path:new Path2D(g.path)}]));
+function renderGlass(time) {
+  const key=time+"|"+w+"|"+h+"|"+canvas.width;
+  if(glassKey!==key){
+    const glyphs=Array.from(time,ch=>glassPaths[ch]);
+    const spacing=25, pad=45;
+    const units=2*pad+glyphs.reduce((sum,g)=>sum+g.width,0)+spacing*(glyphs.length-1);
+    const heightUnits=760;
+    const size=Math.min(h*.075/685,w*.557/units);
+    const pixelRatio=canvas.width/Math.max(w,1);
+    const width=Math.ceil(units*size*pixelRatio),height=Math.ceil(heightUnits*size*pixelRatio);
+    function makeLayer(color,erosion) {
+      const layer=document.createElement("canvas");layer.width=width;layer.height=height;
+      const pen=layer.getContext("2d");
+      pen.setTransform(size*pixelRatio,0,0,-size*pixelRatio,pad*size*pixelRatio,725*size*pixelRatio);
+      pen.lineJoin="round";pen.lineCap="round";
+      for(const glyph of glyphs) {
+        pen.globalCompositeOperation="source-over";
+        pen.fillStyle=color;pen.fill(glyph.path);
+        pen.globalCompositeOperation="destination-out";
+        pen.strokeStyle="#000";pen.lineWidth=erosion;pen.stroke(glyph.path);
+        pen.translate(glyph.width+spacing,0);
+      }
+      return layer;
+    }
+    const border=makeLayer("rgba(127,127,127,.48)",33);
+    const glass=makeLayer("rgba(255,255,255,.94)",43);
+    border.getContext("2d").drawImage(glass,0,0);
+    glassCache={image:border,width:width/pixelRatio,height:height/pixelRatio};
+    glassKey=key;
+  }
+  ctx.drawImage(glassCache.image,(w-glassCache.width)/2,h*.208-glassCache.height/2,glassCache.width,glassCache.height);
+}
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+function bandOffset(x, phase, elapsed, lower) {
+  if (reducedMotion.matches) return 0;
+  const position = x / Math.max(w,1);
+  const wave = position * Math.PI * (lower ? 3.6 : 1.3);
+  const speed = 2 * Math.PI / (lower ? 17 : 23);
+  const amplitude = h * (lower ? .010 : .005);
+  const travel = elapsed * speed;
+  return amplitude * (Math.sin(wave - travel + phase) + .22*Math.sin(wave * .6 + travel*.7 + phase));
+}
+function band(x1,x2,y,color,phase,elapsed,lower) {
+  ctx.beginPath();
+  for(let i=0;i<=128;i++){
+    const x=x1+(x2-x1)*i/128;
+    const yy=y+bandOffset(x,phase,elapsed,lower);
+    if(i===0) ctx.moveTo(x,yy); else ctx.lineTo(x,yy);
+  }
+  ctx.strokeStyle=color;
+  ctx.lineWidth=Math.max(.8,2*scale);
+  ctx.lineCap="butt";
+  ctx.stroke();
+}
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  w = r.width; h = r.height;
+  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  scale = h / 2048;
+}
+function line(x1,y1,x2,y2,color,width) {
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+  ctx.strokeStyle=color; ctx.lineWidth=width; ctx.lineCap="butt"; ctx.stroke();
+}
+function textAt(value,x,y,color,align="left") {
+  ctx.font="italic " + Math.max(10.5, 16*scale) + "px Arial, Helvetica, sans-serif";
+  ctx.fillStyle=color; ctx.textAlign=align; ctx.textBaseline="middle";
+  ctx.fillText(value,x,y);
+}
+function drawHand(cx,cy,a,color,label) {
+  const angle = a * Math.PI / 180;
+  const vx=Math.sin(angle), vy=-Math.cos(angle);
+  const ux=Math.cos(angle), uy=Math.sin(angle);
+  const point = distance => [cx+vx*distance*scale, cy+vy*distance*scale];
+  const parts = [[0,527],[583,662],[752,831],[1010,1084]];
+  for(const [start,end] of parts) {
+    const p=point(start), q=point(end);
+    line(p[0],p[1],q[0],q[1],color,Math.max(1.4,6*scale));
+  }
+  // The original annotations remain horizontal as the lines sweep around the dial.
+  const p=point(506);
+  const side=ux>=0 ? 1 : -1;
+  textAt(label,p[0]+ux*side*Math.max(11,25*scale),p[1]+uy*side*Math.max(11,25*scale),color,ux*side>=0?"left":"right");
+}
+function render(frameTime = 0) {
+  const now = new Date();
+  const ms=now.getMilliseconds(), seconds=now.getSeconds()+ms/1000;
+  const minutes=now.getMinutes()+seconds/60, hours=(now.getHours()%12)+minutes/60;
+  const dayHours=now.getHours()+minutes/60;
+  const elapsed=frameTime/1000;
+  updateArtTitle(elapsed);
+  const time=formatArabic(now.getHours())+":"+formatArabic(now.getMinutes());
+  if(time!==lastReadout){
+    readout.textContent=time;
+    readout.dateTime=String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    lastReadout=time;
+  }
+  ctx.clearRect(0,0,w,h);
+  const cx=w/2, cy=h*0.529, ringY=h*0.511;
+  const rx=694*scale, ry=640*scale;
+  const inset=Math.min(w*.035,22*scale);
+  // Original bands at the limits of the picture plane.
+  // The upper lines gently bend together, like a shared gravitational pull.
+  band(inset,w-inset,h*.103,colors.railBlue,0,elapsed,false);
+  band(inset+23*scale,w-inset+23*scale,h*.1105,colors.railIndigo,.12,elapsed,false);
+  band(inset+31*scale,w,h*.118,colors.railPurple,.24,elapsed,false);
+  textAt("natural pull",inset+32*scale,h*.131+bandOffset(inset+32*scale,.24,elapsed,false),"#865190");
+  // The lower lines carry a deeper, slowly traveling current.
+  band(0,w-inset,h*.904,colors.red,0,elapsed,true);
+  band(inset+4*scale,w,h*.9115,colors.orange,.16,elapsed,true);
+  band(inset+13*scale,w,h*.919,colors.amber,.32,elapsed,true);
+  textAt("undercurrents of the universe",w-inset,h*.894+bandOffset(w-inset,0,elapsed,true),"#dc6756","right");
+  // Two independent, continuous rotations around the same tilted axis.
+  // Use the mean sidereal day for the solid ring, not the civil solar day.
+  const siderealDayMs=86164.0905*1000;
+  const acceleratedDayMs=30*1000;
+  const epoch=Date.UTC(2000,0,1,12,0,0);
+  function rotationAngle(periodMs){
+    const elapsed=now.getTime()-epoch;
+    const phase=((elapsed%periodMs)+periodMs)%periodMs;
+    return -phase*2*Math.PI/periodMs;
+  }
+  const earthAngle=rotationAngle(siderealDayMs);
+  const acceleratedAngle=rotationAngle(acceleratedDayMs);
+  const tilt=23.4*Math.PI/180;
+  const ax=Math.sin(tilt), ay=-Math.cos(tilt);
+  const camera=Math.max(rx,ry)*5.4;
+  function earthProjection(angle) {
+    const cos=Math.cos(angle), sin=Math.sin(angle);
+    return function(x,y) {
+      const dot=ax*x+ay*y;
+      const x3=x*cos+ax*dot*(1-cos);
+      const y3=y*cos+ay*dot*(1-cos);
+      const z3=(ax*y-ay*x)*sin;
+      const perspective=camera/(camera-z3);
+      return {x:cx+x3*perspective,y:ringY+y3*perspective,z:z3};
+    };
+  }
+  function drawEarth(angle,opacity){
+    const project=earthProjection(angle);
+    ctx.save();
+    ctx.globalAlpha=opacity;
+    ctx.beginPath();
+    for(let i=0;i<=160;i++){
+      const t=i*Math.PI*2/160;
+      const p=project(rx*Math.cos(t),ry*Math.sin(t));
+      if(i===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+    }
+    ctx.closePath();
+    ctx.strokeStyle=colors.ring;
+    ctx.lineWidth=Math.max(.7,1.5*scale);
+    ctx.stroke();
+    ctx.restore();
+  }
+  // Only one lighter, moving circle, followed by the solid Earth ring.
+  drawEarth(acceleratedAngle,.30);
+  drawEarth(earthAngle,1);
+  textAt("wrist watch",Math.max(14,cx-rx*.75),ringY-ry*.85,"#a65b98");
+  const label=earthProjection(earthAngle)(0,ry+Math.max(10,22*scale));
+  textAt("language",label.x,label.y,"#a65b98","center");
+  drawHand(cx,cy,hours*30,colors.yellow,"time");
+  drawHand(cx,cy,minutes*6,colors.pink,"depth");
+  drawHand(cx,cy,seconds*6,colors.green,"width");
+  // Blue completes exactly one revolution per local calendar day.
+  drawHand(cx,cy,dayHours*15,colors.blue,"height");
+  ctx.beginPath(); ctx.arc(cx,cy,Math.max(3.2,8*scale),0,Math.PI*2);
+  ctx.fillStyle="#fff"; ctx.fill();
+  renderGlass(time);
+  requestAnimationFrame(render);
+}
+window.addEventListener("resize",resize);
+if(window.visualViewport) window.visualViewport.addEventListener("resize",resize);
+resize();
+render();
+</script>
+</body>
+</html>

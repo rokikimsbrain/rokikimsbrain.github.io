@@ -345,7 +345,14 @@
       "name": "Winter 26-27",
       "type": "folder",
       "path": "sites/Winter-26-27/",
-      "children": []
+      "children": [
+        {
+          "id": "my-language",
+          "name": "My Language",
+          "type": "website",
+          "path": "sites/Winter-26-27/my-language/"
+        }
+      ]
     }
   ]
 }
